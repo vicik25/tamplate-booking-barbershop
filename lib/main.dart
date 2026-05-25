@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'card.dart';
 import 'package:barber/models/barber_models.dart';
+import 'bookingpage.dart';
 
 void main() {
   runApp(const MachosApp());
@@ -85,26 +86,16 @@ class MainPortalPage extends StatelessWidget {
   }
 }
 
-class BookingPage extends StatelessWidget {
-  const BookingPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container();
-  }
-}
-
 // --- KOMPONEN KARTU MENU (StatelessWidget) ---
 
 // --- HALAMAN SEMENTARA ADMIN (Biar gak error saat di-import) ---
 class PlaceholderAdminPage extends StatelessWidget {
   const PlaceholderAdminPage({super.key});
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text("Admin Area")),
-      body: const Center(child: Text("Halaman Admin Belum Dibuat")),
+      body: const Center(child: Text("Belum Dibuat")),
     );
   }
 }
