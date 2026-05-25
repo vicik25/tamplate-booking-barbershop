@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'card.dart';
-import 'package:barber/models/barber_models.dart';
-import 'bookingpage.dart';
+import 'package:barber/pagebooking/bookingpage.dart';
 
 void main() {
   runApp(const MachosApp());
