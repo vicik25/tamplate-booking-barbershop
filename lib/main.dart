@@ -14,87 +14,147 @@ class MachosApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Machos Barber Co',
-      theme: ThemeData(brightness: Brightness.dark, scaffoldBackgroundColor: Colors.black),
-      home: const MainPortalPage(), // Halaman awal aplikasi
+      theme: ThemeData(
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: const Color(0xFF0A0A0A), // Hitam pekat premium
+        fontFamily: 'Helvetica Neue', // Font default yang bersih
+      ),
+      home: const MainPortalPage(),
     );
   }
 }
 
-// --- HALAMAN UTAMA PORTAL (Murni StatelessWidget) ---
 class MainPortalPage extends StatelessWidget {
   const MainPortalPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Container(
-        width: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF1A1A1A), Colors.black],
-          ),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // --- BAGIAN LOGO & NAMA BRAND ---
-            // Sementara kita pakai icon barbershop besar, nanti bisa diganti widget Image.asset('assets/logo.png')
-            const Icon(
-              Icons.content_cut_rounded,
-              size: 80,
-              color: Color(0xFFDEFF9A), // Warna hijau khas Machos
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              "MACHOS BARBER CO",
-              style: TextStyle(fontSize: 42, fontWeight: FontWeight.bold, letterSpacing: 6, color: Color(0xFFDEFF9A)),
-            ),
-            const SizedBox(height: 10),
-            const Text(
-              "Digital Management Portal",
-              style: TextStyle(color: Colors.white54, fontSize: 16, letterSpacing: 2),
-            ),
-            const SizedBox(height: 80),
+    final size = MediaQuery.of(context).size;
+    final isMobile = size.width < 768;
 
-            // --- MENU PILIHAN (Responsif Menggunakan Wrap) ---
-            Wrap(
-              spacing: 30,
-              runSpacing: 30,
-              alignment: WrapAlignment.center,
-              children: const [
-                StaticChoiceCard(
-                  title: "BOOKING SYSTEM",
-                  icon: Icons.calendar_today_rounded,
-                  description: "Pilih jadwal cukur & kapster favorit",
-                  nextPage: BookingPage(), // Pindah ke halaman form booking
-                ),
-                StaticChoiceCard(
-                  title: "ADMIN LOGIN",
-                  icon: Icons.admin_panel_settings_rounded,
-                  description: "Kelola antrean & data pelanggan",
-                  nextPage: PlaceholderAdminPage(), // Sementara ke halaman kosong dulu
-                ),
-              ],
+    return Scaffold(
+      body: Stack(
+        children: [
+          // 1. BACKGROUND IMAGE DENGAN GRADIENT OVERLAY (Vibe Estetik Gen Z)
+          Positioned.fill(
+            child: Image.network(
+              'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=1000',
+              fit: BoxFit.cover,
             ),
-          ],
-        ),
+          ),
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    const Color(0xFF0A0A0A).withOpacity(0.7),
+                    const Color(0xFF0A0A0A).withOpacity(0.95),
+                    const Color(0xFF0A0A0A),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // 2. KONTEN UTAMA (Scrollable agar aman di HP)
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.symmetric(horizontal: isMobile ? 25 : 50, vertical: 40),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // LOGO & BADGE
+                    Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.03),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white10),
+                      ),
+                      child: const Icon(Icons.content_cut_rounded, size: 50, color: Color(0xFFDEFF9A)),
+                    ),
+                    const SizedBox(height: 25),
+
+                    // BRAND NAME
+                    Text(
+                      "MACHOS BARBER CO.",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: isMobile ? 32 : 48,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 4,
+                        color: Colors.white,
+                        height: 1.1,
+                      ),
+                    ),
+                    const SizedBox(height: 15),
+
+                    // PROFIL SINGKAT / TAGLINE MARKETING (Gen Z Vibe)
+                    Container(
+                      constraints: const BoxConstraints(maxWidth: 550),
+                      child: const Text(
+                        "Lebih dari sekadar potong rambut. Kami menghadirkan pengalaman grooming premium dengan sentuhan modern. Temukan gaya terbaikmu bersama kapster profesional kami. \n\n#StaySharp #MachosVibe",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.white70, fontSize: 15, height: 1.6, letterSpacing: 0.5),
+                      ),
+                    ),
+                    const SizedBox(height: 60),
+
+                    // MENU PILIHAN (Responsif)
+                    Wrap(
+                      spacing: 25,
+                      runSpacing: 25,
+                      alignment: WrapAlignment.center,
+                      children: const [
+                        StaticChoiceCard(
+                          title: "Booking Sekarang",
+                          subtitle: "CUSTOMER",
+                          icon: Icons.flash_on_rounded,
+                          description:
+                              "Pilih layanan, tentukan kapster favorit, dan amankan slot cukurmu secara instan tanpa antre.",
+                          isPrimary: true, // Kartu ini akan menyala (CTA Utama)
+                          nextPage: BookingPage(),
+                        ),
+                        StaticChoiceCard(
+                          title: "Dashboard Admin",
+                          subtitle: "MANAGEMENT",
+                          icon: Icons.space_dashboard_rounded,
+                          description:
+                              "Akses khusus staf untuk mengelola jadwal, antrean, dan rekap data pelanggan harian.",
+                          isPrimary: false,
+                          nextPage: PlaceholderAdminPage(),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 50),
+                    const Text(
+                      "© 2026 Machos Barber Co. All rights reserved.",
+                      style: TextStyle(color: Colors.white24, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-// --- KOMPONEN KARTU MENU (StatelessWidget) ---
-
-// --- HALAMAN SEMENTARA ADMIN (Biar gak error saat di-import) ---
+// --- HALAMAN SEMENTARA ADMIN ---
 class PlaceholderAdminPage extends StatelessWidget {
   const PlaceholderAdminPage({super.key});
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text("Admin Area")),
-      body: const Center(child: Text("Belum Dibuat")),
+      body: const Center(child: Text("Halaman Admin Belum Dibuat")),
     );
   }
 }
