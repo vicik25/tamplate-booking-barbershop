@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../models/barber_models.dart';
 import '../pagebooking/tamplate.dart';
@@ -11,9 +12,64 @@ class BookingPage extends StatefulWidget {
 
 class _BookingPageState extends State<BookingPage> {
   final _formKey = GlobalKey<FormState>();
+
+  // 1. Definisikan controller hanya untuk input teks manual
   final TextEditingController nameController = TextEditingController();
   final TextEditingController phoneController = TextEditingController();
 
+  // 2. Fungsi untuk kirim data ke Firestore yang sudah disempurnakan
+  Future<void> _kirimKeFirebase() async {
+    // Validasi: Pastikan nama tidak kosong
+    if (nameController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Nama lengkap harus diisi!"), backgroundColor: Colors.red));
+      return;
+    }
+
+    try {
+      // Menghubungkan ke koleksi bernama 'bookings' di Firestore
+      await FirebaseFirestore.instance.collection('bookings').add({
+        'nama_pelanggan': nameController.text.trim(),
+        'nomor_wa': phoneController.text.trim(),
+        'jenis_layanan': _selectedService?.name ?? 'Belum memilih layanan',
+        'kapster': _selectedBarber?.name ?? 'Belum memilih kapster',
+        'tanggal_booking': "${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}",
+        'jam_booking': _selectedTime,
+        'status': 'Menunggu',
+        'created_at': FieldValue.serverTimestamp(), // Catat waktu data dikirim
+      });
+
+      // Jika sukses tampilkan pesan hijau
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              "Booking Berhasil Dikonfirmasi!",
+              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            ),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+
+      // Kosongkan form teks setelah kirim
+      nameController.clear();
+      phoneController.clear();
+
+      // Opsional: Kembali ke halaman utama setelah sukses (Hapus tanda '//' di bawah ini jika ingin diaktifkan)
+      // Navigator.pop(context);
+    } catch (e) {
+      // Jika ada error tampilkan pesan merah
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text("Gagal kirim: $e"), backgroundColor: Colors.red));
+      }
+    }
+  }
+
+  // Data Dummy untuk Layanan dan Kapster
   final List<BarberService> services = [
     BarberService(id: "1", name: "Haircut Machos", price: 50000),
     BarberService(id: "2", name: "Shaving & Massage", price: 30000),
@@ -28,6 +84,7 @@ class _BookingPageState extends State<BookingPage> {
     BarberStaff(id: "3", name: "Cak Brewok"),
   ];
 
+  // Variabel penampung pilihan user
   BarberService? _selectedService;
   BarberStaff? _selectedBarber;
   DateTime _selectedDate = DateTime.now();
@@ -75,6 +132,7 @@ class _BookingPageState extends State<BookingPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
+              // ignore: deprecated_member_use
               color: const Color(0xFFDEFF9A).withOpacity(0.2),
               borderRadius: BorderRadius.circular(20),
             ),
@@ -137,7 +195,7 @@ class _BookingPageState extends State<BookingPage> {
                 width: 280,
                 child: BookingInputField(
                   label: "Nama Lengkap",
-                  controller: nameController,
+                  controller: nameController, // Tersambung ke variabel nameController
                   hint: "Contoh: Vicky Mohamad",
                   icon: Icons.person_outline,
                 ),
@@ -146,7 +204,7 @@ class _BookingPageState extends State<BookingPage> {
                 width: 280,
                 child: BookingInputField(
                   label: "Nomor WhatsApp",
-                  controller: phoneController,
+                  controller: phoneController, // Tersambung ke variabel phoneController
                   hint: "Contoh: 081234xxxxxx",
                   icon: Icons.phone_android,
                   isPhone: true,
@@ -224,7 +282,7 @@ class _BookingPageState extends State<BookingPage> {
                 width: 220,
                 child: DropdownButtonFormField<String>(
                   dropdownColor: const Color(0xFF1A1A1A),
-                  value: _selectedTime,
+                  initialValue: _selectedTime,
                   items: _timeSlots
                       .map(
                         (t) => DropdownMenuItem(
@@ -251,13 +309,12 @@ class _BookingPageState extends State<BookingPage> {
             height: 55,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFDEFF9A),
+                backgroundColor: const Color.fromARGB(255, 7, 249, 31),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
               ),
               onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text("Booking Berhasil Dikonfirmasi!"), backgroundColor: Colors.green),
-                );
+                // HANYA PANGGIL FUNGSI INI
+                _kirimKeFirebase();
               },
               child: const Text(
                 "KONFIRMASI BOOKING",

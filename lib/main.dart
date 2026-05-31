@@ -1,8 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:barber/firebase_options.dart';
 import 'card.dart';
 import 'package:barber/pagebooking/bookingpage.dart';
 
-void main() {
+// --- INITIALIZATION FIREBASE (POSISI YANG BENAR) ---
+void main() async {
+  // Wajib untuk memastikan Flutter siap menjalankan proses async sebelum UI dirender
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Menyalakan mesin Firebase
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
   runApp(const MachosApp());
 }
 
@@ -49,7 +58,9 @@ class MainPortalPage extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
+                    // ignore: deprecated_member_use
                     const Color(0xFF0A0A0A).withOpacity(0.7),
+                    // ignore: deprecated_member_use
                     const Color(0xFF0A0A0A).withOpacity(0.95),
                     const Color(0xFF0A0A0A),
                   ],
@@ -71,6 +82,7 @@ class MainPortalPage extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
+                        // ignore: deprecated_member_use
                         color: Colors.white.withOpacity(0.03),
                         shape: BoxShape.circle,
                         border: Border.all(color: Colors.white10),
@@ -105,11 +117,11 @@ class MainPortalPage extends StatelessWidget {
                     const SizedBox(height: 60),
 
                     // MENU PILIHAN (Responsif)
-                    Wrap(
+                    const Wrap(
                       spacing: 25,
                       runSpacing: 25,
                       alignment: WrapAlignment.center,
-                      children: const [
+                      children: [
                         StaticChoiceCard(
                           title: "Booking Sekarang",
                           subtitle: "CUSTOMER",
