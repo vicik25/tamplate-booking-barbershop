@@ -3,6 +3,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:barber/firebase_options.dart';
 import 'card.dart';
 import 'package:barber/pagebooking/bookingpage.dart';
+import 'package:barber/adminpage/admin.dart';
 
 // --- INITIALIZATION FIREBASE (POSISI YANG BENAR) ---
 void main() async {
@@ -138,7 +139,7 @@ class MainPortalPage extends StatelessWidget {
                           description:
                               "Akses khusus staf untuk mengelola jadwal, antrean, dan rekap data pelanggan harian.",
                           isPrimary: false,
-                          nextPage: PlaceholderAdminPage(),
+                          nextPage: AdminDashboardPage(),
                         ),
                       ],
                     ),
@@ -160,13 +161,3 @@ class MainPortalPage extends StatelessWidget {
 }
 
 // --- HALAMAN SEMENTARA ADMIN ---
-class PlaceholderAdminPage extends StatelessWidget {
-  const PlaceholderAdminPage({super.key});
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text("Admin Area")),
-      body: const Center(child: Text("Halaman Admin Belum Dibuat")),
-    );
-  }
-}
